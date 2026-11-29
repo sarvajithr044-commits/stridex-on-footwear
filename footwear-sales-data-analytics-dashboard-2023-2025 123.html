@@ -1,0 +1,535 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>Footwear Sales Analytics Dashboard 2023–2025</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;background:#f7f8fa;color:#1f2328}
+.wrapper{max-width:900px;margin:0 auto;padding:24px 16px}
+h1{font-size:22px;font-weight:700;color:#1f2328;margin-bottom:4px}
+.subtitle{color:#57606a;font-size:13px;margin-bottom:24px}
+.badge{display:inline-block;background:#3b82d4;color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;margin-left:8px;vertical-align:middle}
+.section{background:#fff;border:1px solid #e5e7eb;border-radius:8px;margin-bottom:20px;overflow:hidden}
+.section-header{background:#1f2328;color:#fff;padding:10px 16px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px}
+.section-header .num{background:#3b82d4;color:#fff;font-size:11px;padding:1px 7px;border-radius:12px}
+.section-body{padding:16px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:4px}
+.kpi{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:12px;text-align:center}
+.kpi .val{font-size:18px;font-weight:700;color:#3b82d4}
+.kpi .lbl{font-size:11px;color:#57606a;margin-top:3px}
+.kpi.green .val{color:#2e7d32}
+.kpi.orange .val{color:#e65100}
+.kpi.purple .val{color:#7c5cd8}
+.kpi.red .val{color:#c62828}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#f0f1f3;text-align:left;padding:7px 10px;font-weight:600;color:#1f2328;border-bottom:2px solid #e5e7eb}
+td{padding:6px 10px;border-bottom:1px solid #f0f1f3;color:#1f2328}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfc}
+.rank-badge{display:inline-block;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:700;line-height:22px;text-align:center;color:#fff}
+.r1{background:#d4a017}.r2{background:#8c9ea8}.r3{background:#a0522d}.rn{background:#ccc;color:#555}
+.bar-wrap{width:100%;background:#f0f1f3;border-radius:4px;height:10px;overflow:hidden}
+.bar-fill{height:10px;border-radius:4px;background:#3b82d4}
+.bar-fill.orange{background:#ed7d31}
+.bar-fill.green{background:#4caf50}
+.bar-fill.red{background:#f44336}
+.bar-fill.purple{background:#7c5cd8}
+.pct{font-size:11px;color:#57606a;text-align:right;white-space:nowrap}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.insight-list{list-style:none;padding:0}
+.insight-list li{padding:7px 0;border-bottom:1px solid #f0f1f3;font-size:13px;padding-left:20px;position:relative}
+.insight-list li::before{content:"";position:absolute;left:5px;top:14px;width:7px;height:7px;border-radius:50%;background:#3b82d4}
+.insight-list li:last-child{border-bottom:none}
+.tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600;margin-left:4px}
+.tag.up{background:#e8f5e9;color:#2e7d32}
+.tag.down{background:#ffebee;color:#c62828}
+.tag.flat{background:#fff3e0;color:#e65100}
+.sql-block{background:#1e1e2e;color:#cdd6f4;font-size:11.5px;font-family:"Consolas","Courier New",monospace;padding:14px;border-radius:6px;overflow-x:auto;white-space:pre;margin-bottom:10px}
+.sql-kw{color:#cba6f7}
+.sql-fn{color:#89b4fa}
+.sql-str{color:#a6e3a1}
+.sql-comment{color:#6c7086}
+.disclaimer{background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:10px 14px;font-size:12px;color:#5d4037;margin-bottom:20px}
+.chart-container{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin-bottom:12px}
+.chart-title{font-size:12px;font-weight:700;color:#57606a;margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px}
+.bar-chart{width:100%}
+.hbar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.hbar-label{font-size:12px;color:#1f2328;width:120px;min-width:120px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar-label.country{width:100px;min-width:100px}
+.hbar-track{flex:1;background:#f0f1f3;border-radius:4px;height:14px;overflow:hidden}
+.hbar-fill{height:14px;border-radius:4px;transition:width .3s}
+.hbar-val{font-size:11px;color:#57606a;width:70px;min-width:70px;white-space:nowrap}
+.vbar-container{display:flex;align-items:flex-end;gap:8px;height:140px;padding-bottom:4px}
+.vbar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.vbar{width:100%;border-radius:3px 3px 0 0;min-height:4px}
+.vbar-year{font-size:11px;color:#57606a}
+.vbar-val{font-size:10px;color:#57606a}
+.line-chart-svg{width:100%;overflow:visible}
+.suggest-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.suggest-card{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:10px 12px;font-size:12.5px}
+.suggest-card strong{display:block;font-size:12px;color:#3b82d4;margin-bottom:3px}
+footer{margin-top:28px;padding-top:14px;border-top:1px solid #e5e7eb;text-align:center;color:#57606a;font-size:12px}
+@media(max-width:600px){
+  .kpi-row{grid-template-columns:1fr 1fr}
+  .two-col{grid-template-columns:1fr}
+  .suggest-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<h1>Footwear Sales Analytics Dashboard <span class="badge">2023 – 2025</span></h1>
+<p class="subtitle">25 Global Brands · 11 Countries · 3 Years · Python + SQL + Pandas + NumPy + Seaborn Analysis</p>
+
+<div class="disclaimer">
+  <strong>Data Note:</strong> All revenue figures are illustrative sample data provided in the dataset's own Notes &amp; Insights sheet. Units are <strong>USD millions (USD mn)</strong>. Country totals represent brand-origin aggregates, not national footwear market sizes. Analysis tools: Python 3.13, Pandas, NumPy, Matplotlib, Seaborn, SQLite.
+</div>
+
+
+<div class="section">
+  <div class="section-header"><span class="num">1</span> Data Cleaning &amp; Preparation</div>
+  <div class="section-body">
+    <div class="kpi-row">
+      <div class="kpi green"><div class="val">25</div><div class="lbl">Brands Loaded</div></div>
+      <div class="kpi green"><div class="val">11</div><div class="lbl">Countries</div></div>
+      <div class="kpi green"><div class="val">0</div><div class="lbl">Missing Values</div></div>
+      <div class="kpi green"><div class="val">0</div><div class="lbl">Duplicate Rows</div></div>
+    </div>
+    <br />
+    <table>
+      <tr><th>Check</th><th>Result</th><th>Action Taken</th></tr>
+      <tr><td>Empty rows / columns</td><td>Dropped via <code>dropna(how='all')</code></td><td>Cleaned</td></tr>
+      <tr><td>Missing values (Brand sheet)</td><td>0 missing in all 8 columns</td><td>None required</td></tr>
+      <tr><td>Missing values (Country sheet)</td><td>0 missing in all 5 columns</td><td>None required</td></tr>
+      <tr><td>Duplicate records</td><td>0 duplicates detected</td><td>None required</td></tr>
+      <tr><td>Data types</td><td>Revenue cols auto-read as int64 ✓</td><td>Growth_Pct stripped of % → float</td></tr>
+      <tr><td>Outliers (IQR, 2025 Revenue)</td><td>Nike (57,000) &amp; Adidas (26,000) flagged as statistical outliers</td><td>Retained — legitimate market leaders</td></tr>
+    </table>
+    <br />
+    <p style="font-size:12.5px;color:#57606a">Sheets loaded: <strong>3-Year Brand Data</strong> · <strong>Country Analysis</strong> · <strong>Brand Trend</strong>. IQR fences: Q1=1,100 · Q3=8,000 · IQR=6,900 → upper fence = 18,350. Nike and Adidas exceed this but are <em>real dominant brands</em>, not data errors.</p>
+  </div>
+</div>
+
+
+<div class="section">
+  <div class="section-header"><span class="num">2</span> Total Sales Analysis</div>
+  <div class="section-body">
+    <div class="kpi-row">
+      <div class="kpi"><div class="val">$477,770mn</div><div class="lbl">Grand Total (3 yrs)</div></div>
+      <div class="kpi blue"><div class="val">$150,050mn</div><div class="lbl">2023 Total Revenue</div></div>
+      <div class="kpi orange"><div class="val">$158,370mn</div><div class="lbl">2024 Total Revenue</div></div>
+      <div class="kpi green"><div class="val">$169,350mn</div><div class="lbl">2025 Total Revenue</div></div>
+    </div>
+    <br />
+    <div class="chart-container">
+      <div class="chart-title">Year-wise Total Revenue (USD mn)</div>
+      <div class="vbar-container">
+        <div class="vbar-wrap">
+          <div class="vbar-val">$150,050</div>
+          <div class="vbar" style="height:75%;background:#4472c4"></div>
+          <div class="vbar-year">2023</div>
+        </div>
+        <div class="vbar-wrap">
+          <div class="vbar-val">$158,370</div>
+          <div class="vbar" style="height:85%;background:#ed7d31"></div>
+          <div class="vbar-year">2024</div>
+        </div>
+        <div class="vbar-wrap">
+          <div class="vbar-val">$169,350</div>
+          <div class="vbar" style="height:100%;background:#a9d18e"></div>
+          <div class="vbar-year">2025 ★</div>
+        </div>
+      </div>
+    </div>
+    <table>
+      <tr><th>Year</th><th>Total Revenue (USD mn)</th><th>YoY Growth</th><th>vs Average</th></tr>
+      <tr><td>2023</td><td>$150,050</td><td>—</td><td>-6.1%</td></tr>
+      <tr><td>2024</td><td>$158,370</td><td><span class="tag up">+5.5%</span></td><td>-0.6%</td></tr>
+      <tr><td>2025</td><td>$169,350</td><td><span class="tag up">+6.9%</span></td><td>+6.3%</td></tr>
+      <tr style="font-weight:700"><td>Grand Total</td><td>$477,770</td><td>+12.9% (2023→2025)</td><td>Avg: $159,257mn/yr</td></tr>
+    </table>
+  </div>
+</div>
+
+
+<div class="section">
+  <div class="section-header"><span class="num">3</span> Highest Sales Analysis</div>
+  <div class="section-body">
+    <div class="kpi-row">
+      <div class="kpi green"><div class="val">2025</div><div class="lbl">Highest Sales Year</div></div>
+      <div class="kpi green"><div class="val">Nike</div><div class="lbl">Top Brand in 2025</div></div>
+      <div class="kpi green"><div class="val">$57,000mn</div><div class="lbl">Nike 2025 Revenue</div></div>
+      <div class="kpi green"><div class="val">USA</div><div class="lbl">Highest-Selling Country</div></div>
+    </div>
+    <br />
+    <table>
+      <tr><th>Metric</th><th>Value</th><th>Detail</th></tr>
+      <tr><td>Highest Year (total)</td><td><strong>2025</strong></td><td>$169,350 mn — highest in 3-year window</td></tr>
+      <tr><td>Top Brand in Highest Year</td><td><strong>Nike</strong></td><td>$57,000 mn in 2025 alone</td></tr>
+      <tr><td>Best 3-Year Brand (total)</td><td><strong>Nike</strong></td><td>$163,000 mn across 2023–2025</td></tr>
+      <tr><td>Highest-Selling Country (2025)</td><td><strong>United States</strong></td><td>$75,400 mn (Nike + Skechers + New Balance + Converse)</td></tr>
+      <tr><td>Best-Selling Product Segment</td><td><strong>Sports / Performance</strong></td><td>Dominant across Nike, Adidas, Anta, Li-Ning</td></tr>
+    </table>
+  </div>
+</div>
+
+
+<div class="section">
+  <div class="section-header"><span class="num">4</span> Lowest Sales Analysis</div>
+  <div class="section-body">
+    <div class="kpi-row">
+      <div class="kpi red"><div class="val">2023</div><div class="lbl">Lowest Sales Year</div></div>
+      <div class="kpi red"><div class="val">Red Tape</div><div class="lbl">Lowest Brand in 2023</div></div>
+      <div class="kpi red"><div class="val">$250mn</div><div class="lbl">Red Tape 2023 Revenue</div></div>
+      <div class="kpi red"><div class="val">S. Korea</div><div class="lbl">Lowest Country (2025)</div></div>
+    </div>
+    <br />
+    <table>
+      <tr><th>Metric</th><th>Value</th><th>Detail</th></tr>
+      <tr><td>Lowest Year (total)</td><td><strong>2023</strong></td><td>$150,050 mn — lowest starting point</td></tr>
+      <tr><td>Lowest Brand in 2023</td><td><strong>Red Tape</strong></td><td>$250 mn in 2023</td></tr>
+      <tr><td>Worst 3-Year Brand (total)</td><td><strong>Red Tape</strong></td><td>$910 mn across 2023–2025</td></tr>
+      <tr><td>Lowest-Selling Country (2025)</td><td><strong>South Korea</strong></td><td>$1,120 mn (Kolon Sport only)</td></tr>
+      <tr><td>Lowest-Selling Product Segment</td><td><strong>Casual / Slippers (Relaxo)</strong></td><td>$460 mn in 2025</td></tr>
+    </table>
+    <br />
+    <p style="font-size:12.5px;color:#57606a"><strong>Note:</strong> Red Tape, Campus, Relaxo, and Veja are fast-growing micro-brands. Their low revenue reflects emerging-brand status, not necessarily poor performance.</p>
+  </div>
+</div>
+
+
+<div class="section">
+  <div class="section-header"><span class="num">5</span> Brand-wise Analysis</div>
+  <div class="section-body">
+    <div class="chart-container">
+      <div class="chart-title">All 25 Brands — 2025 Revenue (USD mn) — sorted descending</div>
+      <div class="bar-chart">
+        <div class="hbar-row"><div class="hbar-label">Nike</div><div class="hbar-track"><div class="hbar-fill" style="width:100%;background:#1f3864"></div></div><div class="hbar-val">$57,000</div></div>
+        <div class="hbar-row"><div class="hbar-label">Adidas</div><div class="hbar-track"><div class="hbar-fill" style="width:45.6%;background:#4472c4"></div></div><div class="hbar-val">$26,000</div></div>
+        <div class="hbar-row"><div class="hbar-label">Decathlon</div><div class="hbar-track"><div class="hbar-fill" style="width:29.8%;background:#4472c4"></div></div><div class="hbar-val">$17,000</div></div>
+        <div class="hbar-row"><div class="hbar-label">Puma</div><div class="hbar-track"><div class="hbar-fill" style="width:16.8%;background:#4472c4"></div></div><div class="hbar-val">$9,600</div></div>
+        <div class="hbar-row"><div class="hbar-label">Anta</div><div class="hbar-track"><div class="hbar-fill" style="width:15.1%;background:#4472c4"></div></div><div class="hbar-val">$8,600</div></div>
+        <div class="hbar-row"><div class="hbar-label">Skechers</div><div class="hbar-track"><div class="hbar-fill" style="width:14.9%;background:#4472c4"></div></div><div class="hbar-val">$8,500</div></div>
+        <div class="hbar-row"><div class="hbar-label">New Balance</div><div class="hbar-track"><div class="hbar-fill" style="width:14.0%;background:#4472c4"></div></div><div class="hbar-val">$8,000</div></div>
+        <div class="hbar-row"><div class="hbar-label">ASICS</div><div class="hbar-track"><div class="hbar-fill" style="width:9.6%;background:#4472c4"></div></div><div class="hbar-val">$5,500</div></div>
+        <div class="hbar-row"><div class="hbar-label">Li-Ning</div><div class="hbar-track"><div class="hbar-fill" style="width:8.8%;background:#4472c4"></div></div><div class="hbar-val">$5,000</div></div>
+        <div class="hbar-row"><div class="hbar-label">Gucci</div><div class="hbar-track"><div class="hbar-fill" style="width:4.8%;background:#7c5cd8"></div></div><div class="hbar-val">$2,750</div></div>
+        <div class="hbar-row"><div class="hbar-label">Bata</div><div class="hbar-track"><div class="hbar-fill" style="width:4.0%;background:#4472c4"></div></div><div class="hbar-val">$2,300</div></div>
+        <div class="hbar-row"><div class="hbar-label">Mizuno</div><div class="hbar-track"><div class="hbar-fill" style="width:3.6%;background:#4472c4"></div></div><div class="hbar-val">$2,050</div></div>
+        <div class="hbar-row"><div class="hbar-label">Prada</div><div class="hbar-track"><div class="hbar-fill" style="width:3.7%;background:#7c5cd8"></div></div><div class="hbar-val">$2,100</div></div>
+        <div class="hbar-row"><div class="hbar-label">Converse</div><div class="hbar-track"><div class="hbar-fill" style="width:3.3%;background:#ed7d31"></div></div><div class="hbar-val">$1,900</div></div>
+        <div class="hbar-row"><div class="hbar-label">Clarks</div><div class="hbar-track"><div class="hbar-fill" style="width:4.4%;background:#ed7d31"></div></div><div class="hbar-val">$2,500</div></div>
+        <div class="hbar-row"><div class="hbar-label">On</div><div class="hbar-track"><div class="hbar-fill" style="width:5.6%;background:#a9d18e"></div></div><div class="hbar-val">$3,200</div></div>
+        <div class="hbar-row"><div class="hbar-label">Fila</div><div class="hbar-track"><div class="hbar-fill" style="width:2.5%;background:#ed7d31"></div></div><div class="hbar-val">$1,400</div></div>
+        <div class="hbar-row"><div class="hbar-label">Salvat. Ferragamo</div><div class="hbar-track"><div class="hbar-fill" style="width:1.9%;background:#ed7d31"></div></div><div class="hbar-val">$1,100</div></div>
+        <div class="hbar-row"><div class="hbar-label">Kolon Sport</div><div class="hbar-track"><div class="hbar-fill" style="width:2.0%;background:#a9d18e"></div></div><div class="hbar-val">$1,120</div></div>
+        <div class="hbar-row"><div class="hbar-label">Dr. Martens</div><div class="hbar-track"><div class="hbar-fill" style="width:1.6%;background:#f44336"></div></div><div class="hbar-val">$900</div></div>
+        <div class="hbar-row"><div class="hbar-label">Onitsuka Tiger</div><div class="hbar-track"><div class="hbar-fill" style="width:1.8%;background:#a9d18e"></div></div><div class="hbar-val">$1,000</div></div>
+        <div class="hbar-row"><div class="hbar-label">Veja</div><div class="hbar-track"><div class="hbar-fill" style="width:1.1%;background:#a9d18e"></div></div><div class="hbar-val">$620</div></div>
+        <div class="hbar-row"><div class="hbar-label">Relaxo</div><div class="hbar-track"><div class="hbar-fill" style="width:0.8%;background:#a9d18e"></div></div><div class="hbar-val">$460</div></div>
+        <div class="hbar-row"><div class="hbar-label">Campus</div><div class="hbar-track"><div class="hbar-fill" style="width:0.7%;background:#a9d18e"></div></div><div class="hbar-val">$390</div></div>
+        <div class="hbar-row"><div class="hbar-label">Red Tape</div><div class="hbar-track"><div class="hbar-fill" style="width:0.6%;background:#a9d18e"></div></div><div class="hbar-val">$360</div></div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div>
+        <p style="font-size:12px;font-weight:700;margin-bottom:8px">🏅 TOP 5 Highest-Selling Brands (3-Year Total)</p>
+        <table>
+          <tr><th>#</th><th>Brand</th><th>Total (USD mn)</th><th>Share</th></tr>
+          <tr><td><span class="rank-badge r1">1</span></td><td>Nike</td><td>$163,000</td><td>34.1%</td></tr>
+          <tr><td><span class="rank-badge r2">2</span></td><td>Adidas</td><td>$73,000</td><td>15.3%</td></tr>
+          <tr><td><span class="rank-badge r3">3</span></td><td>Decathlon</td><td>$48,000</td><td>10.0%</td></tr>
+          <tr><td><span class="rank-badge rn">4</span></td><td>Puma</td><td>$27,800</td><td>5.8%</td></tr>
+          <tr><td><span class="rank-badge rn">5</span></td><td>Skechers</td><td>$24,000</td><td>5.0%</td></tr>
+        </table>
+      </div>
+      <div>
+        <p style="font-size:12px;font-weight:700;margin-bottom:8px">⚠️ BOTTOM 5 Lowest-Selling Brands (3-Year Total)</p>
+        <table>
+          <tr><th>#</th><th>Brand</th><th>Total (USD mn)</th><th>Growth</th></tr>
+          <tr><td>21</td><td>Onitsuka Tiger</td><td>$2,550</td><td><span class="tag up">+42.9%</span></td></tr>
+          <tr><td>22</td><td>Veja</td><td>$1,670</td><td><span class="tag up">+24.0%</span></td></tr>
+          <tr><td>23</td><td>Relaxo</td><td>$1,290</td><td><span class="tag up">+15.0%</span></td></tr>
+          <tr><td>24</td><td>Campus</td><td>$1,030</td><td><span class="tag up">+30.0%</span></td></tr>
+          <tr><td>25</td><td>Red Tape</td><td>$910</td><td><span class="tag up">+44.0%</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <br />
+    <p style="font-size:12.5px;color:#57606a">The top 3 brands (Nike, Adidas, Decathlon) account for <strong>59.5%</strong> of all footwear revenue. The bottom 5 are small but show explosive growth rates (15–44%).</p>
+  </div>
+</div>
+
+
+<div class="section">
+  <div class="section-header"><span class="num">6</span> Country-wise Analysis</div>
+  <div class="section-body">
+    <div class="chart-container">
+      <div class="chart-title">Country-wise 2025 Revenue (USD mn)</div>
+      <div class="bar-chart">
+        <div class="hbar-row"><div class="hbar-label country">USA</div><div class="hbar-track"><div class="hbar-fill" style="width:100%;background:#1f3864"></div></div><div class="hbar-val">$75,400</div></div>
+        <div class="hbar-row"><div class="hbar-label country">Germany</div><div class="hbar-track"><div class="hbar-fill" style="width:47.2%;background:#4472c4"></div></div><div class="hbar-val">$35,600</div></div>
+        <div class="hbar-row"><div class="hbar-label country">France</div><div class="hbar-track"><div class="hbar-fill" style="width:23.4%;background:#4472c4"></div></div><div class="hbar-val">$17,620</div></div>
+        <div class="hbar-row"><div class="hbar-label country">China</div><div class="hbar-track"><div class="hbar-fill" style="width:18.0%;background:#ed7d31"></div></div><div class="hbar-val">$13,600</div></div>
+        <div class="hbar-row"><div class="hbar-label country">Japan</div><div class="hbar-track"><div class="hbar-fill" style="width:11.3%;background:#4472c4"></div></div><div class="hbar-val">$8,550</div></div>
+        <div class="hbar-row"><div class="hbar-label country">Italy</div><div class="hbar-track"><div class="hbar-fill" style="width:9.7%;background:#7c5cd8"></div></div><div class="hbar-val">$7,350</div></div>
+        <div class="hbar-row"><div class="hbar-label country">UK</div><div class="hbar-track"><div class="hbar-fill" style="width:4.5%;background:#f44336"></div></div><div class="hbar-val">$3,400</div></div>
+        <div class="hbar-row"><div class="hbar-label country">Switzerland</div><div class="hbar-track"><div class="hbar-fill" style="width:4.2%;background:#a9d18e"></div></div><div class="hbar-val">$3,200</div></div>
+        <div class="hbar-row"><div class="hbar-label country">Czech Rep.</div><div class="hbar-track"><div class="hbar-fill" style="width:3.1%;background:#4472c4"></div></div><div class="hbar-val">$2,300</div></div>
+        <div class="hbar-row"><div class="hbar-label country">India</div><div class="hbar-track"><div class="hbar-fill" style="width:1.6%;background:#a9d18e"></div></div><div class="hbar-val">$1,210</div></div>
+        <div class="hbar-row"><div class="hbar-label country">South Korea</div><div class="hbar-track"><div class="hbar-fill" style="width:1.5%;background:#a9d18e"></div></div><div class="hbar-val">$1,120</div></div>
+      </div>
+    </div>
+    <table>
+      <tr><th>Country</th><th>2023</th><th>2024</th><th>2025</th><th>Growth</th></tr>
+      <tr><td><strong>United States</strong></td><td>$68,100</td><td>$71,200</td><td>$75,400</td><td><span class="tag up">+10.7%</span></td></tr>
+      <tr><td>Germany</td><td>$32,000</td><td>$33,200</td><td>$35,600</td><td><span class="tag up">+11.3%</span></td></tr>
+      <tr><td>France</td><td>$15,500</td><td>$16,550</td><td>$17,620</td><td><span class="tag up">+13.7%</span></td></tr>
+      <tr><td>China</td><td>$11,000</td><td>$12,300</td><td>$13,600</td><td><span class="tag up">+23.6%</span></td></tr>
+      <tr><td>Japan</td><td>$7,000</td><td>$7,750</td><td>$8,550</td><td><span class="tag up">+22.1%</span></td></tr>
+      <tr><td>Italy</td><td>$7,000</td><td>$7,150</td><td>$7,350</td><td><span class="tag up">+5.0%</span></td></tr>
+      <tr><td>United Kingdom</td><td>$3,600</td><td>$3,500</td><td>$3,400</td><td><span class="tag down">-5.6%</span></td></tr>
+      <tr><td>Switzerland</td><td>$1,800</td><td>$2,400</td><td>$3,200</td><td><span class="tag up">+77.8%</span></td></tr>
+      <tr><td>Czech Republic</td><td>$2,200</td><td>$2,250</td><td>$2,300</td><td><span class="tag up">+4.5%</span></td></tr>
+      <tr><td>India</td><td>$950</td><td>$1,070</td><td>$1,210</td><td><span class="tag up">+27.4%</span></td></tr>
+      <tr><td>South Korea</td><td>$900</td><td>$1,000</td><td>$1,120</td><td><span class="tag up">+24.4%</span></td></tr>
+    </table>
+  </div>
+</div>
+
+
+<div class="section">
+  <div class="section-header"><span class="num">7</span> SQL Analysis — Queries &amp; Results</div>
+  <div class="section-body">
+
+    <p style="font-size:12.5px;margin-bottom:12px">All queries executed against an in-memory SQLite database loaded with the brand and country DataFrames.</p>
+
+    <div class="chart-title" style="margin-bottom:6px">Q1 — Total Sales</div>
+    <div class="sql-block"><span class="sql-kw">SELECT</span>
+  <span class="sql-fn">SUM</span>(Revenue_2023) <span class="sql-kw">AS</span> Total_2023,
+  <span class="sql-fn">SUM</span>(Revenue_2024) <span class="sql-kw">AS</span> Total_2024,
+  <span class="sql-fn">SUM</span>(Revenue_2025) <span class="sql-kw">AS</span> Total_2025,
+  <span class="sql-fn">SUM</span>(Revenue_2023 + Revenue_2024 + Revenue_2025) <span class="sql-kw">AS</span> Grand_Total
+<span class="sql-kw">FROM</span> brand_sales;</div>
+    <table style="margin-bottom:14px">
+      <tr><th>Total_2023</th><th>Total_2024</th><th>Total_2025</th><th>Grand_Total</th></tr>
+      <tr><td>150,050</td><td>158,370</td><td>169,350</td><td>477,770</td></tr>
+    </table>
+
+    <div class="chart-title" style="margin-bottom:6px">Q2 — Year-wise Sales Totals</div>
+    <div class="sql-block"><span class="sql-kw">SELECT</span> <span class="sql-str">'2023'</span> <span class="sql-kw">AS</span> Year, <span class="sql-fn">SUM</span>(Revenue_2023) <span class="sql-kw">AS</span> Total <span class="sql-kw">FROM</span> brand_sales
+<span class="sql-kw">UNION ALL</span>
+<span class="sql-kw">SELECT</span> <span class="sql-str">'2024'</span>, <span class="sql-fn">SUM</span>(Revenue_2024) <span class="sql-kw">FROM</span> brand_sales
+<span class="sql-kw">UNION ALL</span>
+<span class="sql-kw">SELECT</span> <span class="sql-str">'2025'</span>, <span class="sql-fn">SUM</span>(Revenue_2025) <span class="sql-kw">FROM</span> brand_sales;</div>
+    <table style="margin-bottom:14px">
+      <tr><th>Year</th><th>Total Revenue (USD mn)</th></tr>
+      <tr><td>2023</td><td>150,050</td></tr>
+      <tr><td>2024</td><td>158,370</td></tr>
+      <tr><td>2025</td><td>169,350</td></tr>
+    </table>
+
+    <div class="chart-title" style="margin-bottom:6px">Q3 — Highest Sales Year | Q4 — Lowest Sales Year</div>
+    <div class="sql-block"><span class="sql-comment">-- Highest</span>
+<span class="sql-kw">SELECT</span> Year, Total <span class="sql-kw">FROM</span> (year_cte) <span class="sql-kw">ORDER BY</span> Total <span class="sql-kw">DESC LIMIT</span> 1;
+<span class="sql-comment">-- Lowest</span>
+<span class="sql-kw">SELECT</span> Year, Total <span class="sql-kw">FROM</span> (year_cte) <span class="sql-kw">ORDER BY</span> Total <span class="sql-kw">ASC LIMIT</span> 1;</div>
+    <table style="margin-bottom:14px">
+      <tr><th>Metric</th><th>Year</th><th>Revenue (USD mn)</th></tr>
+      <tr><td>Highest Year</td><td><strong>2025</strong></td><td>169,350</td></tr>
+      <tr><td>Lowest Year</td><td><strong>2023</strong></td><td>150,050</td></tr>
+    </table>
+
+    <div class="chart-title" style="margin-bottom:6px">Q5 — Highest-Selling Brand | Q6 — Lowest-Selling Brand</div>
+    <div class="sql-block"><span class="sql-kw">SELECT</span> Brand, Home_Country,
+  Revenue_2023 + Revenue_2024 + Revenue_2025 <span class="sql-kw">AS</span> Total
+<span class="sql-kw">FROM</span> brand_sales
+<span class="sql-kw">ORDER BY</span> Total <span class="sql-kw">DESC LIMIT</span> 1;  <span class="sql-comment">-- Highest</span>
+<span class="sql-comment">-- (use ASC LIMIT 1 for Lowest)</span></div>
+    <table style="margin-bottom:14px">
+      <tr><th>Metric</th><th>Brand</th><th>Country</th><th>Total (USD mn)</th></tr>
+      <tr><td>Highest</td><td><strong>Nike</strong></td><td>United States</td><td>163,000</td></tr>
+      <tr><td>Lowest</td><td><strong>Red Tape</strong></td><td>India</td><td>910</td></tr>
+    </table>
+
+    <div class="chart-title" style="margin-bottom:6px">Q7 — Country-wise Sales (Top 5)</div>
+    <div class="sql-block"><span class="sql-kw">SELECT</span> Country, Revenue_2023, Revenue_2024, Revenue_2025, Growth_Pct
+<span class="sql-kw">FROM</span> country_sales
+<span class="sql-kw">ORDER BY</span> Revenue_2025 <span class="sql-kw">DESC</span>;</div>
+    <table style="margin-bottom:14px">
+      <tr><th>Country</th><th>2025 Revenue</th><th>Growth</th></tr>
+      <tr><td>United States</td><td>75,400</td><td>+10.7%</td></tr>
+      <tr><td>Germany</td><td>35,600</td><td>+11.3%</td></tr>
+      <tr><td>France</td><td>17,620</td><td>+13.7%</td></tr>
+      <tr><td>China</td><td>13,600</td><td>+23.6%</td></tr>
+      <tr><td>Japan</td><td>8,550</td><td>+22.1%</td></tr>
+    </table>
+
+    <div class="chart-title" style="margin-bottom:6px">Q8 — Top 5 Footwear Brands (2025)</div>
+    <div class="sql-block"><span class="sql-kw">SELECT</span> Brand, Home_Country, Revenue_2025
+<span class="sql-kw">FROM</span> brand_sales
+<span class="sql-kw">ORDER BY</span> Revenue_2025 <span class="sql-kw">DESC LIMIT</span> 5;</div>
+    <table style="margin-bottom:14px">
+      <tr><th>Rank</th><th>Brand</th><th>Country</th><th>2025 Revenue (USD mn)</th></tr>
+      <tr><td>1</td><td>Nike</td><td>United States</td><td>57,000</td></tr>
+      <tr><td>2</td><td>Adidas</td><td>Germany</td><td>26,000</td></tr>
+      <tr><td>3</td><td>Decathlon</td><td>France</td><td>17,000</td></tr>
+      <tr><td>4</td><td>Puma</td><td>Germany</td><td>9,600</td></tr>
+      <tr><td>5</td><td>Anta</td><td>China</td><td>8,600</td></tr>
+    </table>
+
+    <div class="chart-title" style="margin-bottom:6px">Q9 — Year-wise Brand Performance (Growth-sorted)</div>
+    <div class="sql-block"><span class="sql-kw">SELECT</span> Brand, Revenue_2023, Revenue_2024, Revenue_2025,
+  <span class="sql-fn">ROUND</span>((Revenue_2025 - Revenue_2023) * 100.0 / Revenue_2023, 1) <span class="sql-kw">AS</span> Growth_Pct
+<span class="sql-kw">FROM</span> brand_sales
+<span class="sql-kw">ORDER BY</span> Growth_Pct <span class="sql-kw">DESC</span>;</div>
+    <table>
+      <tr><th>Brand</th><th>2023</th><th>2024</th><th>2025</th><th>Growth %</th></tr>
+      <tr><td>On (Switzerland)</td><td>1,800</td><td>2,400</td><td>3,200</td><td><span class="tag up">+77.8%</span></td></tr>
+      <tr><td>Red Tape</td><td>250</td><td>300</td><td>360</td><td><span class="tag up">+44.0%</span></td></tr>
+      <tr><td>Onitsuka Tiger</td><td>700</td><td>850</td><td>1,000</td><td><span class="tag up">+42.9%</span></td></tr>
+      <tr><td>Campus</td><td>300</td><td>340</td><td>390</td><td><span class="tag up">+30.0%</span></td></tr>
+      <tr><td>Li-Ning</td><td>4,000</td><td>4,500</td><td>5,000</td><td><span class="tag up">+25.0%</span></td></tr>
+      <tr><td>Kolon Sport</td><td>900</td><td>1,000</td><td>1,120</td><td><span class="tag up">+24.4%</span></td></tr>
+      <tr><td>Nike</td><td>52,000</td><td>54,000</td><td>57,000</td><td><span class="tag up">+9.6%</span></td></tr>
+      <tr><td>Converse</td><td>2,100</td><td>2,000</td><td>1,900</td><td><span class="tag down">-9.5%</span></td></tr>
+      <tr><td>Dr. Martens</td><td>1,000</td><td>950</td><td>900</td><td><span class="tag down">-10.0%</span></td></tr>
+    </table>
+  </div>
+</div>
+
+
+<div class="section">
+  <div class="section-header"><span class="num">8</span> Python Visualisation — Chart Summary</div>
+  <div class="section-body">
+    <p style="font-size:12.5px;margin-bottom:12px">6 charts generated using Matplotlib + Seaborn and saved as PNG files in the workspace directory.</p>
+    <table>
+      <tr><th>#</th><th>Chart</th><th>Type</th><th>Key Insight</th></tr>
+      <tr><td>1</td><td>chart1_yearwise_sales.png</td><td>Bar</td><td>Revenue grew from $150K mn → $169K mn (2023→2025)</td></tr>
+      <tr><td>2</td><td>chart2_brandwise_sales.png</td><td>Horizontal Bar</td><td>Nike dwarfs all other brands at $57,000 mn</td></tr>
+      <tr><td>3</td><td>chart3_countrywise_sales.png</td><td>Horizontal Bar</td><td>USA leads at $75,400 mn; Korea lowest at $1,120 mn</td></tr>
+      <tr><td>4</td><td>chart4_highest_vs_lowest.png</td><td>Colour-coded Bar</td><td>2025 (green) = highest; 2023 (red) = lowest year</td></tr>
+      <tr><td>5</td><td>chart5_top5_brands.png</td><td>Grouped Bar</td><td>Nike, Adidas, Decathlon, Puma, Skechers — 3yr comparison</td></tr>
+      <tr><td>6</td><td>chart6_trend_lines.png</td><td>Multi-line</td><td>Nike flat slope; On, ASICS, Anta showing steep upward trends</td></tr>
+    </table>
+    <br />
+    <div class="chart-container">
+      <div class="chart-title">Sales Trend Visualisation — Key Brands (Inline SVG)</div>
+      <svg class="line-chart-svg" xmlns="http://www.w3.org/2000/svg" style="font-family:inherit">
+        
+        <line x1="80" y1="20" x2="720" y2="20" stroke="#e5e7eb" stroke-width="1"></line>
+        <line x1="80" y1="60" x2="720" y2="60" stroke="#e5e7eb" stroke-width="1"></line>
+        <line x1="80" y1="100" x2="720" y2="100" stroke="#e5e7eb" stroke-width="1"></line>
+        <line x1="80" y1="140" x2="720" y2="140" stroke="#e5e7eb" stroke-width="1"></line>
+        
+        <text x="72" y="24" font-size="9" fill="#57606a" text-anchor="end">60,000</text>
+        <text x="72" y="64" font-size="9" fill="#57606a" text-anchor="end">30,000</text>
+        <text x="72" y="104" font-size="9" fill="#57606a" text-anchor="end">10,000</text>
+        <text x="72" y="144" font-size="9" fill="#57606a" text-anchor="end">0</text>
+        
+        <text x="200" y="158" font-size="10" fill="#57606a" text-anchor="middle">2023</text>
+        <text x="400" y="158" font-size="10" fill="#57606a" text-anchor="middle">2024</text>
+        <text x="600" y="158" font-size="10" fill="#57606a" text-anchor="middle">2025</text>
+        
+        
+        
+        <polyline points="200,34 400,32 600,26" fill="none" stroke="#1f3864" stroke-width="2.5" stroke-linejoin="round"></polyline>
+        <circle cx="200" cy="34" r="4" fill="#1f3864"></circle>
+        <circle cx="400" cy="32" r="4" fill="#1f3864"></circle>
+        <circle cx="600" cy="26" r="4" fill="#1f3864"></circle>
+        
+        <polyline points="200,94 400,92 600,88" fill="none" stroke="#4472c4" stroke-width="2.5" stroke-linejoin="round"></polyline>
+        <circle cx="200" cy="94" r="4" fill="#4472c4"></circle>
+        <circle cx="400" cy="92" r="4" fill="#4472c4"></circle>
+        <circle cx="600" cy="88" r="4" fill="#4472c4"></circle>
+        
+        <polyline points="200,122 400,121.6 600,121" fill="none" stroke="#ed7d31" stroke-width="2" stroke-linejoin="round"></polyline>
+        <circle cx="200" cy="122" r="3" fill="#ed7d31"></circle>
+        <circle cx="400" cy="121.6" r="3" fill="#ed7d31"></circle>
+        <circle cx="600" cy="121" r="3" fill="#ed7d31"></circle>
+        
+        <polyline points="200,131 400,130 600,129" fill="none" stroke="#f44336" stroke-width="2" stroke-linejoin="round"></polyline>
+        <circle cx="200" cy="131" r="3" fill="#f44336"></circle>
+        <circle cx="400" cy="130" r="3" fill="#f44336"></circle>
+        <circle cx="600" cy="129" r="3" fill="#f44336"></circle>
+        
+        <polyline points="200,136.4 400,135.2 600,133.6" fill="none" stroke="#4caf50" stroke-width="2" stroke-linejoin="round"></polyline>
+        <circle cx="200" cy="136.4" r="3" fill="#4caf50"></circle>
+        <circle cx="400" cy="135.2" r="3" fill="#4caf50"></circle>
+        <circle cx="600" cy="133.6" r="3" fill="#4caf50"></circle>
+        
+        <rect x="90" y="8" width="10" height="6" fill="#1f3864"></rect>
+        <text x="104" y="15" font-size="9" fill="#1f2328">Nike</text>
+        <rect x="140" y="8" width="10" height="6" fill="#4472c4"></rect>
+        <text x="154" y="15" font-size="9" fill="#1f2328">Adidas</text>
+        <rect x="195" y="8" width="10" height="6" fill="#ed7d31"></rect>
+        <text x="209" y="15" font-size="9" fill="#1f2328">Puma</text>
+        <rect x="244" y="8" width="10" height="6" fill="#f44336"></rect>
+        <text x="258" y="15" font-size="9" fill="#1f2328">ASICS</text>
+        <rect x="296" y="8" width="10" height="6" fill="#4caf50"></rect>
+        <text x="310" y="15" font-size="9" fill="#1f2328">On (fastest grower)</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+
+<div class="section">
+  <div class="section-header"><span class="num">9</span> Final Business Insights</div>
+  <div class="section-body">
+    <div class="kpi-row">
+      <div class="kpi"><div class="val">$477,770mn</div><div class="lbl">Total 3-Year Revenue</div></div>
+      <div class="kpi green"><div class="val">Nike 2025</div><div class="lbl">Best Brand — $57,000mn</div></div>
+      <div class="kpi purple"><div class="val">On +77.8%</div><div class="lbl">Fastest Grower</div></div>
+      <div class="kpi orange"><div class="val">USA $75,400mn</div><div class="lbl">Best Country 2025</div></div>
+    </div>
+    <br />
+    <ul class="insight-list">
+      <li><strong>Consistent Market Growth:</strong> Total revenue rose from $150,050mn (2023) to $169,350mn (2025) — a solid 12.9% increase over 3 years, confirming sustained global demand.</li>
+      <li><strong>Nike's Market Dominance:</strong> With a 3-year total of $163,000mn and 34.1% market share, Nike is 2.2× the size of its nearest rival Adidas. Its absolute revenue grew by $5,000mn (9.6%) in 3 years.</li>
+      <li><strong>On Running — Fastest Grower:</strong> Swiss brand On achieved +77.8% growth (2023→2025), rising from $1,800mn to $3,200mn — the most dramatic growth in the dataset. Performance lifestyle footwear is surging.</li>
+      <li><strong>Asia Rising:</strong> China (+23.6%), India (+27.4%), and South Korea (+24.4%) are the fastest-growing country categories. Brands like Anta, Li-Ning, Campus, and Red Tape are capturing expanding sports cultures.</li>
+      <li><strong>UK Brands in Decline:</strong> Both Clarks (-3.8%) and Dr. Martens (-10.0%) are contracting. The casual/boots segment is losing ground to lifestyle sneakers and performance footwear.</li>
+      <li><strong>Luxury Footwear Remains Resilient:</strong> Gucci (+10.0%) and Prada (+16.7%) both grew positively, showing that premium positioning protects brands even in challenging macro environments.</li>
+      <li><strong>Micro-brands Are the Future:</strong> The bottom 5 brands by revenue (Red Tape, Campus, Relaxo, Veja, Onitsuka Tiger) all recorded 15–44% growth. They are small today but are capturing high-intent, niche audiences.</li>
+      <li><strong>Fila and Ferragamo Stagnating:</strong> Both showed slow revenue declines (-6.7% and -8.3% respectively), indicating brand fatigue in their current positioning.</li>
+    </ul>
+    <br />
+    <p style="font-size:12.5px;font-weight:700;margin-bottom:10px">💡 Suggestions to Improve Footwear Sales</p>
+    <div class="suggest-grid">
+      <div class="suggest-card"><strong>1. D2C Digital Investment</strong>Brands should invest in direct-to-consumer e-commerce. Nike, Adidas, and Decathlon already benefit from digital-first strategies.</div>
+      <div class="suggest-card"><strong>2. Reposition Declining Brands</strong>Converse, Clarks, Dr. Martens, and Fila should lean into nostalgia-driven or lifestyle rebranding campaigns to reverse negative trends.</div>
+      <div class="suggest-card"><strong>3. Expand to High-Growth Markets</strong>India (+27.4%), South Korea (+24.4%), and China (+23.6%) are prime expansion targets for established mid-tier global brands.</div>
+      <div class="suggest-card"><strong>4. Performance Segment Focus</strong>Running and performance footwear (On, ASICS, New Balance) are growing faster than casual/formal segments — R&amp;D and marketing investment should follow.</div>
+      <div class="suggest-card"><strong>5. Sustainability Positioning</strong>Veja's growth (+24%) despite tiny revenue proves that sustainability-first brands can build loyal communities. Bigger brands should fast-track eco product lines.</div>
+      <div class="suggest-card"><strong>6. Collab &amp; Culture Marketing</strong>Smaller brands (Red Tape, Campus, Relaxo) should use influencer partnerships and cultural events to build brand equity without massive ad budgets.</div>
+    </div>
+  </div>
+</div>
+
+
+<div class="section">
+  <div class="section-header"><span class="num">10</span> Python &amp; SQL Code — Executable Files</div>
+  <div class="section-body">
+    <table>
+      <tr><th>File</th><th>Description</th><th>How to Run</th></tr>
+      <tr><td><strong>footwear_sales_analysis.py</strong></td><td>Complete Python script — data cleaning, analysis sections 1–9, SQL via SQLite, 6 chart exports using Matplotlib + Seaborn</td><td><code>python footwear_sales_analysis.py</code></td></tr>
+      <tr><td><strong>chart1_yearwise_sales.png</strong></td><td>Year-wise total sales bar chart</td><td>Generated automatically</td></tr>
+      <tr><td><strong>chart2_brandwise_sales.png</strong></td><td>All-brand horizontal bar comparison</td><td>Generated automatically</td></tr>
+      <tr><td><strong>chart3_countrywise_sales.png</strong></td><td>Country-wise 2025 horizontal bar</td><td>Generated automatically</td></tr>
+      <tr><td><strong>chart4_highest_vs_lowest.png</strong></td><td>Highest vs lowest year colour-coded bar</td><td>Generated automatically</td></tr>
+      <tr><td><strong>chart5_top5_brands.png</strong></td><td>Top 5 brands grouped 3-year bar chart</td><td>Generated automatically</td></tr>
+      <tr><td><strong>chart6_trend_lines.png</strong></td><td>Multi-brand sales trend line chart</td><td>Generated automatically</td></tr>
+    </table>
+    <br />
+    <p style="font-size:12px;color:#57606a">Dependencies: <code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>, <code>seaborn</code>, <code>openpyxl</code>, <code>sqlite3</code> (stdlib). Install with: <code>pip install pandas numpy matplotlib seaborn openpyxl</code></p>
+  </div>
+</div>
+
+<footer>Made with IBM Bob</footer>
+</div>
+</body>
+</html>
